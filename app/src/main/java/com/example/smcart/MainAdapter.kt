@@ -27,7 +27,7 @@ class MainAdapter(private val context: Context, private val imageList: MutableLi
      */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PagerViewHolder {
         val view = LayoutInflater.from(context).inflate(
-            R.layout.cardlist,
+            R.layout.ad_list,
             parent,
             false
         )

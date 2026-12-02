@@ -35,7 +35,7 @@ class OftenAdapter(var context : Context, var data : ArrayList<RecomVO>):
     override fun onBindViewHolder(holder: OftenAdapter.ViewHolder, position: Int) {
         holder.tvMainRecName.text = data[position].name
         holder.tvMainRecPrice.text = data[position].price.toString()
-        holder.imgMainRecImg.setImageResource(R.drawable.carrot)
+        bindProductImage(holder.imgMainRecImg, data[position].img)
 
 
 

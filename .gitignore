@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+.local-validation/
+**/build/
+.kotlin/
+*.apk
+*.aab

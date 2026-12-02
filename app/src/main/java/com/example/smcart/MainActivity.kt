@@ -16,7 +16,7 @@ import com.android.volley.VolleyError
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
     lateinit var vpAd : ViewPager2
 
@@ -35,13 +35,18 @@ class MainActivity : AppCompatActivity() {
         val rcRelative = findViewById<RecyclerView>(R.id.rcRelative)
         val rcRec = findViewById<RecyclerView>(R.id.rcRec)
 
-        // test data
-        var data = ArrayList<RecomVO>()
-        data.add(RecomVO("상품명상품명상품명상품명",5000,1,"R.drawable.carrot"))
-        data.add(RecomVO("상품명",5000,1,"R.drawable.carrot"))
-        data.add(RecomVO("te상품명상품명상품명상품명상품명st",5000,1,"R.drawable.carrot"))
-        data.add(RecomVO("상품명상품명상품명",5000,1,"R.drawable.carrot"))
-
+        // 로컬 예시를 실제 추천·구매 이력으로 표시하지 않습니다.
+        val data = if (BuildConfig.DEMO_MODE) ArrayList(CartRepository.demoItems().map {
+            RecomVO(it.name,it.price,it.cnt,it.img)
+        }) else arrayListOf()
+        findViewById<android.widget.ImageView>(R.id.btnMainMyPage).setOnClickListener {
+            startActivity(Intent(this,MyPageActivity::class.java))
+        }
+        if (BuildConfig.DEMO_MODE) {
+            findViewById<android.widget.TextView>(R.id.scro).text = "데모 상품 · 실제 추천 아님"
+            findViewById<android.widget.TextView>(R.id.often).text = "데모 상품 · 실제 구매 이력 아님"
+            findViewById<android.widget.TextView>(R.id.recent).text = "데모 상품 · 실제 연관 추천 아님"
+        }
         // 오늘의 특가할인 RecyclerView
         val adapter = TodayAdapter(applicationContext, data)
         rcRec.adapter = adapter

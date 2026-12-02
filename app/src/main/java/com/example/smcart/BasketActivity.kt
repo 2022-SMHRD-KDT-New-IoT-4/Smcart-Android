@@ -2,120 +2,44 @@ package com.example.smcart
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.HandlerThread
-import android.os.Looper
-import android.util.Log
-import android.view.View
 import android.widget.ImageView
-import android.widget.Switch
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.android.volley.RequestQueue
-import com.android.volley.Response
-import com.android.volley.toolbox.StringRequest
-import com.android.volley.toolbox.Volley
-import org.json.JSONArray
 
-
-// 장바구니 페이지
-class BasketActivity : AppCompatActivity() {
-    private lateinit var queue: RequestQueue
-    private lateinit var request : StringRequest
-//    private lateinit var barcodenum : String
-    private lateinit var rcBasketList : RecyclerView
-
-//    private val rvInterfaceInstance: CallbackInterface = object :CallbackInterface{
-//        override fun onClick(view: View) {
-//            val index : Int = rcBasketList.getChildAdapterPosition(view)
-//            Log.d("ind", index.toString())
-//        }
-//    }
+/** 비동기 응답 후 목록을 갱신하고 합계도 같은 모델에서 계산합니다. */
+class BasketActivity : BaseActivity() {
+    private val data=arrayListOf<BasketVO>()
+    private lateinit var basketAdapter: BasketAdapter
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_basket)
-
-        //barcodenum = "8801062883646"
-
-        rcBasketList = findViewById<RecyclerView>(R.id.rcBasketList)
-        val btnSwitch = findViewById<Switch>(R.id.btnSwitch)
-        val tvPay = findViewById<TextView>(R.id.tvPay)
-        val imageButton = findViewById<ImageView>(R.id.imageButton)
-        val imageButton2 = findViewById<ImageView>(R.id.imageButton2)
-        imageButton.setOnClickListener {
-            val intent = Intent(this@BasketActivity, QRActivity::class.java)
-            startActivity(intent)
+        super.onCreate(savedInstanceState);setContentView(R.layout.activity_basket)
+        // 선택·찜의 서버 계약은 없어 동작하지 않는 선택 UI는 활성 기능처럼 표시하지 않습니다.
+        findViewById<android.widget.CheckBox>(R.id.checkBox2).isEnabled=false
+        findViewById<android.widget.Switch>(R.id.btnSwitch).isEnabled=false
+        basketAdapter=BasketAdapter(this,data) { CartRepository.save(this,data);updateTotals() }
+        findViewById<RecyclerView>(R.id.rcBasketList).apply {
+            layoutManager=LinearLayoutManager(this@BasketActivity);adapter=basketAdapter
         }
-         imageButton2.setOnClickListener {
-             val intent = Intent(this@BasketActivity, MainActivity::class.java)
-             startActivity(intent)
-         }
-        queue  = Volley.newRequestQueue(this)
-        var url = "http://220.95.45.227:8081/cart/Barcode2.do"
-
-//        val t = Thread {
-//            Looper.prepare()
-//            val handler = Handler()
-//            Looper.loop()
-//        }
-//        t.start()
-        val t = HandlerThread("My Handler Thread")
-        t.start()
-        val handler = Handler(t.looper)
-
-        val data = ArrayList<BasketVO>()
-
-
-        request = object : StringRequest(
-            Method.POST, url,
-            Response.Listener<String> { response ->
-                val jsonArray = JSONArray(response)
-                Log.d("결과", response.toString())
-                for(i in 0..jsonArray.length()-1) {
-//                    var cnt = 1
-                    var cnt = jsonArray.getJSONObject(i).getInt( "prod_cnt")
-//                    var img = "R.drawable.carrot"
-                    var img = jsonArray.getJSONObject(i).getString("prod_img")
-                    var price = jsonArray.getJSONObject(i).getInt("prod_price")
-//                    var price = 200
-                    var name = jsonArray.getJSONObject(i).getString("prod_name")
-                     data.add(BasketVO(cnt.toInt(), img,price.toInt(),name)).toString()
-                    Log.d("data",data[i].toString())
-                }
-
-            },
-            Response.ErrorListener { error ->
-                Log.d("통신오류", error.printStackTrace().toString())
-            })
-        {
-            override fun getBodyContentType(): String {
-
-//                return  "application/json" // JSON 형태의 데이터를 보낼 예정이므로 application/json으로 설정합니다.
-                return  "8886467105333" // 데이터 보내기? 모듈에서 서버로 바로 보내면 되는 것 아닌가?
-            }
-
+        findViewById<ImageView>(R.id.imageButton).setOnClickListener { startActivity(Intent(this,QRActivity::class.java)) }
+        findViewById<ImageView>(R.id.imageButton2).setOnClickListener { startActivity(Intent(this,MainActivity::class.java)) }
+        findViewById<TextView>(R.id.tvPay).setOnClickListener {
+            if(data.isEmpty()) message("장바구니가 비어 있습니다.") else startActivity(Intent(this,PayActivity::class.java))
         }
-        queue.add(request)
-
-
-        // val cnt : Int, val img : String, val price : Int, val name : String
-//        data.add(BasketVO(1,"R.drawable.carrot",3600,"세척당근 3개입/봉"))
-//        data.add(BasketVO(1,"R.drawable.greenonion",4200,"대파 1kg /단",))
-//        data.add(BasketVO(1,"R.drawable.pork", 10900,"목우촌 국내산 돼지 앞다리 1000g/팩"))
-//        data.add(BasketVO(1, "R.drawable.snack",3800,"미니뿌셔 불고기맛 55g 5개입/봉"))
-        // please
-        val adapter = BasketAdapter(applicationContext,data)
-        rcBasketList.adapter = adapter
-        rcBasketList.layoutManager = LinearLayoutManager(this)
-
-
-        tvPay.setOnClickListener {
-            val intent = Intent(this@BasketActivity,PayActivity::class.java)
-            startActivity(intent)
-        }
-
-
+    }
+    override fun onResume() {
+        super.onResume()
+        if(BuildConfig.DEMO_MODE) replace(CartRepository.load(this))
+        else ApiClient.post(this,this,"Barcode2.do",emptyMap(),{ response ->
+            try { replace(CartRepository.parse(response)) }
+            catch (_: Exception) { replace(emptyList());message("상품 응답 형식이 올바르지 않습니다.") }
+        },{ replace(emptyList());message(it) })
+    }
+    private fun replace(items: List<BasketVO>) { data.clear();data.addAll(items);basketAdapter.notifyDataSetChanged();updateTotals() }
+    private fun message(text: String) { Toast.makeText(this,text,Toast.LENGTH_LONG).show() }
+    private fun updateTotals() {
+        val total=CartRules.total(data).toString()
+        findViewById<TextView>(R.id.cash1).text=total;findViewById<TextView>(R.id.cash2).text="0";findViewById<TextView>(R.id.cash3).text=total
+        findViewById<TextView>(R.id.tvPay).text=if(BuildConfig.DEMO_MODE) "데모 결제 (실제 청구 없음)" else "결제 정보 보기"
     }
 }

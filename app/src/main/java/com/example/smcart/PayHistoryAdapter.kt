@@ -9,8 +9,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-var total = 0
-class PayHistoryAdapter(var context : Context, var data : ArrayList<PayHistoryVO>):
+
+class PayHistoryAdapter(var context : Context, var data : ArrayList<PayHistoryVO>, private val receiptTotal: Long = 0L):
     RecyclerView.Adapter<PayHistoryAdapter.ViewHolder>(){
 
 
@@ -48,11 +48,11 @@ class PayHistoryAdapter(var context : Context, var data : ArrayList<PayHistoryVO
         holder.tvDate.text = data[position].date
         // holder.tvPrice.text = data[position].price
         // total = data[position].price.toInt() + total
-        Log.d("뭘까?",total.toString())
+
         // name 대표명으로 수정하기
         holder.tvList.text = data[position].flagship
         holder.tvProdLen.text = data[position].prodlen.toString()
-        holder.tvTotal.text = data[position].total.toString()
+        holder.tvTotal.text = receiptTotal.toString()
         holder.ivPayMethod.setImageResource(data[position].paymethod)
 
 

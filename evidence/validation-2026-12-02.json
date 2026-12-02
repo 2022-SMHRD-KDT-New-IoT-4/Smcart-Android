@@ -1,0 +1,86 @@
+{
+  "checked_at": "2026-12-02T03:58:08.570590+00:00",
+  "baseline_commit": "bb4aba1094f9e8ef3d7bc8de3b5d61e5927f1279",
+  "baseline_build": "JDK 21 + Gradle 7.5 assembleDebug failed: Unsupported class file major version 65",
+  "environment": {
+    "os": "Windows",
+    "jdk": "21.0.13",
+    "compile_sdk": 37,
+    "target_sdk": 35,
+    "emulator": "Pixel_8 API 37 Android 17 x86_64",
+    "gradle": "9.9.3",
+    "agp": "9.5.3",
+    "kotlin": "AGP built-in"
+  },
+  "unit": {
+    "tests": 12,
+    "suites": [
+      {
+        "suite": "com.example.smcart.CartRulesTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.example.smcart.ExampleUnitTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "passed": true
+  },
+  "instrumentation": {
+    "tests": 10,
+    "suites": [
+      {
+        "suite": "com.example.smcart.ExampleInstrumentedTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "passed": true
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 258,
+    "warning_categories": {
+      "CustomSplashScreen": 1,
+      "UseSwitchCompatOrMaterialXml": 1,
+      "AndroidGradlePluginVersion": 1,
+      "LockedOrientationActivity": 1,
+      "DiscouragedApi": 3,
+      "PxUsage": 1,
+      "NotifyDataSetChanged": 1,
+      "Overdraw": 16,
+      "UnusedResources": 16,
+      "RedundantNamespace": 1,
+      "MonochromeLauncherIcon": 1,
+      "IconLocation": 26,
+      "TextFields": 1,
+      "Autofill": 7,
+      "UnnecessaryRequiredFeature": 1,
+      "UseKtx": 2,
+      "ContentDescription": 32,
+      "SetTextI18n": 11,
+      "HardcodedText": 100,
+      "RtlSymmetry": 8,
+      "RtlHardcoded": 27
+    }
+  },
+  "debug_apk_sha256": "8315a4434a3c88c7308e762eb3516f5df1b1dba5a07e84b65681881bd39f90f4",
+  "unsigned_release_apk_sha256": "206017043e294f5040e4be8e3cb0e3b8888b2df75291cc24a4f89c92e2ece05f",
+  "release_demo_disabled": true,
+  "unverified": [
+    "실제 운영 백엔드와 인증 프로토콜",
+    "실물 QR 모듈과 카메라 스캔·권한 거부",
+    "실결제와 서버 장바구니 변경",
+    "다른 Android 버전·제조사 실기기",
+    "릴리스 서명 및 스토어 배포"
+  ],
+  "scope": "settings.gradle의 app 모듈. app2/appcopy/copyy는 보존한 비활성 과거 복사본."
+}

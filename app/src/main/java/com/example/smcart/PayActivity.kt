@@ -1,81 +1,39 @@
 package com.example.smcart
-
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.viewpager2.widget.MarginPageTransformer
+import android.widget.Toast
 import androidx.viewpager2.widget.ViewPager2
 
-class PayActivity : AppCompatActivity() {
-
-    lateinit var vpcard : ViewPager2
-    lateinit var textview11 : TextView
-
-    private val imageList = mutableListOf<Int>().apply {
-        add(R.drawable.card01)
-        add(R.drawable.card02)
-        add(R.drawable.card3)
-
-    }
-
-    private val textList = mutableListOf<String>().apply {
-        add("신한카드")
-        add("11번가")
-        add("비자카드")
-
-    }
-
+/** 서버 결제 승인 구현이 없는 상태에서 실제 결제 성공을 표시하지 않습니다. */
+class PayActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_pay)
-        textview11 = findViewById(R.id.textView11)
-        vpcard = findViewById(R.id.vpcard)
-
-        val imageButton3 = findViewById<ImageView>(R.id.imageButton3)
-        val imageButton4 = findViewById<ImageView>(R.id.imageButton4)
-        imageButton3.setOnClickListener {
-            val intent = Intent(this@PayActivity, BasketActivity::class.java)
-            startActivity(intent)
+        super.onCreate(savedInstanceState);setContentView(R.layout.activity_pay)
+        findViewById<ImageView>(R.id.imageButton3).setOnClickListener { finish() }
+        findViewById<ImageView>(R.id.imageButton4).setOnClickListener { startActivity(Intent(this,MainActivity::class.java)) }
+        val names=listOf("데모 신한카드","데모 11번가 카드","데모 비자카드")
+        val label=findViewById<TextView>(R.id.textView11)
+        findViewById<TextView>(R.id.textView3).text=if(BuildConfig.DEMO_MODE) "데모 결제 · 실제 청구 없음" else "실제 결제 미연결"
+        findViewById<ViewPager2>(R.id.vpcard).apply {
+            adapter=CardAdapter(this@PayActivity,mutableListOf(R.drawable.card01,R.drawable.card02,R.drawable.card3))
+            val padding=(48*resources.displayMetrics.density).toInt()
+            setPadding(padding,0,padding,0);clipToPadding=false
+            registerOnPageChangeCallback(object: ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) { label.text=if(BuildConfig.DEMO_MODE) names[position] else "결제 서비스 설정 필요" }
+            })
         }
-        imageButton4.setOnClickListener {
-            val intent = Intent(this@PayActivity, MainActivity::class.java)
-            startActivity(intent)
-        }
-
-
-
-        val imgBarcode = findViewById<ImageView>(R.id.imgBarcode)
-
-
-
-        imgBarcode.setOnClickListener {
-            val intent = Intent(this@PayActivity,PayDoneActivity::class.java)
-            startActivity(intent)
-        }
-
-        mainInitViewPager2()
-    }
-    private fun mainInitViewPager2(){
-        textview11.text = "신한카드"
-        vpcard.apply {
-            clipToPadding= false
-            clipChildren= false
-            offscreenPageLimit = 1
-            adapter = CardAdapter(this@PayActivity, imageList)
-        }
-        vpcard.setPageTransformer(MarginPageTransformer(100))
-        vpcard.setPadding(200,0,200,0)
-        mainViewChangeEvent()
-    }
-
-    private fun mainViewChangeEvent(){
-        vpcard.registerOnPageChangeCallback(object: ViewPager2.OnPageChangeCallback(){
-            override fun onPageSelected(position: Int) {
-                textview11.text = textList[position]
+        findViewById<ImageView>(R.id.imgBarcode).apply {
+            contentDescription="데모 결제 완료"
+            setOnClickListener {
+                if(CartRepository.checkout(this@PayActivity)) {
+                    startActivity(Intent(this@PayActivity,PayDoneActivity::class.java));finish()
+                } else Toast.makeText(this@PayActivity,if(BuildConfig.DEMO_MODE) "장바구니가 비어 있습니다." else "실제 결제 API가 연결되지 않았습니다.",Toast.LENGTH_LONG).show()
             }
-        })
+        }
+        findViewById<TextView>(R.id.textView5).text="고정 이미지 예시 · 실제 결제 바코드 아님"
+        findViewById<android.view.View>(R.id.btnRefresh).setOnClickListener {
+            Toast.makeText(this,"실제 결제 바코드 발급 기능은 구현되지 않았습니다.",Toast.LENGTH_SHORT).show()
+        }
     }
-
 }
